@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام متابعة التمارين</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #581c87 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: white;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 1rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            font-size: 2rem;
+        }
+
+        .title-text h1 {
+            font-size: 1.875rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .title-text p {
+            color: #c084fc;
+            font-size: 0.875rem;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626, #f97316);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(168, 85, 247, 0.5);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 100px;
+            padding: 0.75rem 1rem;
+            border: none;
+            background: transparent;
+            color: white;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #c084fc;
+            font-size: 0.875rem;
+        }
+
+        /* Card */
+        .card {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .badge {
+            background: rgba(168, 85, 247, 0.5);
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        /* Grid Layouts */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .sets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .set-card {
+            background: rgba(168, 85, 247, 0.2);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+        }
+
+        .set-label {
+            color: #c084fc;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .set-value {
+            font-weight: bold;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #0f172a, #581c87);
+            border: 1px solid rgba(168, 85, 247, 0.5);
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #c084fc;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(168, 85, 247, 0.5);
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #a855f7;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .sets-container {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .set-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .set-input-item label {
+            font-size: 0.75rem;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Icon Buttons */
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #f87171;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(248, 113, 113, 0.2);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            background: linear-gradient(135deg, #16a34a, #10b981);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.show {
+            display: flex;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            gap: 1rem;
+        }
+
+        .loading-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .title-text h1 {
+                font-size: 1.5rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #c084fc;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading" class="loading">
+        <div class="loading-icon">💪</div>
+        <p style="font-size: 1.25rem; font-weight: bold;">جاري تحميل البيانات...</p>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" style="display: none;">
+        <!-- Header -->
+        <div class="header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="header-title">
+                        <div class="logo">💪</div>
+                        <div class="title-text">
+                            <h1>نادي وقت الرياضة</h1>
+                            <p>تتبع تقدمك وحقق أهدافك</p>
+                        </div>
+                    </div>
+                    <div class="header-buttons">
+                        <button class="btn btn-primary" onclick="showAddExerciseModal()">
+                            ➕ تمرين جديد
+                        </button>
+                        <button class="btn btn-secondary" onclick="showAddSessionModal()">
+                            ➕ جلسة جديدة
+                        </button>
+                        <button class="btn btn-danger" onclick="resetAllData()">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('dashboard')">📊 لوحة التحكم</button>
+                <button class="tab" onclick="switchTab('exercises')">💪 التمارين</button>
+                <button class="tab" onclick="switchTab('sessions')">📅 الجلسات</button>
+                <button class="tab" onclick="switchTab('progress')">📈 التقدم</button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="content-section active">
+                <div class="stats-grid" id="stats-grid"></div>
+                <div class="card">
+                    <h2 class="card-title" style="margin-bottom: 1rem;">📊 حجم التدريب الأسبوعي</h2>
+                    <div class="chart-container">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercises Tab -->
+            <div id="exercises-tab" class="content-section">
+                <div class="grid" id="exercises-list"></div>
+            </div>
+
+            <!-- Sessions Tab -->
+            <div id="sessions-tab" class="content-section">
+                <div id="sessions-list"></div>
+            </div>
+
+            <!-- Progress Tab -->
+            <div id="progress-tab" class="content-section">
+                <div id="progress-charts"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Exercise Modal -->
+    <div id="addExerciseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة تمرين جديد</h2>
+                <button class="close-btn" onclick="closeModal('addExerciseModal')">✕</button>
+            </div>
+            <form onsubmit="addExercise(event)">
+                <div class="form-group">
+                    <label class="form-label">اسم التمرين</label>
+                    <input type="text" class="form-input" id="exerciseName" placeholder="مثال: ضغط البنش" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">الفئة</label>
+                    <input type="text" class="form-input" id="exerciseCategory" placeholder="مثال: صدر" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">إضافة التمرين</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Session Modal -->
+    <div id="addSessionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة جلسة تدريب</h2>
+                <button class="close-btn" onclick="closeModal('addSessionModal')">✕</button>
+            </div>
+            <form onsubmit="addSession(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">التمرين</label>
+                        <select class="form-select" id="sessionExercise" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">التاريخ</label>
+                        <input type="date" class="form-input" id="sessionDate" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <label class="form-label" style="margin: 0;">المجموعات</label>
+                        <button type="button" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;" onclick="addSetInput()">
+                            ➕ إضافة مجموعة
+                        </button>
+                    </div>
+                    <div class="sets-container" id="setsContainer"></div>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-block">حفظ الجلسة</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        ✓ تم حفظ البيانات بنجاح
+    </div>
+
+    <script>
+        // Data Storage
+        let exercises = [];
+        let sessions = [];
+
+        // Initialize App
+        function init() {
+            loadData();
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('app').style.display = 'block';
+                renderDashboard();
+                renderExercises();
+                renderSessions();
+                renderProgress();
+            }, 500);
+        }
+
+        // Load Data from localStorage
+        function loadData() {
+            const savedExercises = localStorage.getItem('workout-exercises');
+            const savedSessions = localStorage.getItem('workout-sessions');
+
+            if (savedExercises) {
+                exercises = JSON.parse(savedExercises);
+            } else {
+                exercises = [
+                    { id: 1, name: 'ضغط البنش', category: 'صدر' },
+                    { id: 2, name: 'سكوات', category: 'أرجل' },
+                    { id: 3, name: 'رفعة ميتة', category: 'ظهر' }
+                ];
+            }
+
+            if (savedSessions) {
+                sessions = JSON.parse(savedSessions);
+            } else {
+                sessions = [
+                    { id: 1, exerciseId: 1, date: '2024-12-10', sets: [{ weight: 60, reps: 10 }, { weight: 65, reps: 8 }] },
+                    { id: 2, exerciseId: 1, date: '2024-12-13', sets: [{ weight: 65, reps: 10 }, { weight: 70, reps: 8 }] },
+                    { id: 3, exerciseId: 2, date: '2024-12-11', sets: [{ weight: 80, reps: 10 }, { weight: 85, reps: 8 }] }
+                ];
+            }
+        }
+
+        // Save Data to localStorage
+        function saveData() {
+            localStorage.setItem('workout-exercises', JSON.stringify(exercises));
+            localStorage.setItem('workout-sessions', JSON.stringify(sessions));
+            showNotification();
+        }
+
+        // Show Notification
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        // Switch Tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'exercises') renderExercises();
+            if (tabName === 'sessions') renderSessions();
+            if (tabName === 'progress') renderProgress();
+        }
+
+        // Calculate Stats
+        function getStats() {
+            const totalSessions = sessions.length;
+            const totalSets = sessions.reduce((acc, s) => acc + s.sets.length, 0);
+            const totalReps = sessions.reduce((acc, s) => acc + s.sets.reduce((a, set) => a + set.reps, 0), 0);
+            const totalWeight = sessions.reduce((acc, s) => acc + s.sets.reduce((a, set) => a + (set.weight * set.reps), 0), 0);
+            
+            return { totalSessions, totalSets, totalReps, totalWeight: Math.round(totalWeight) };
+        }
+
+        // Render Dashboard
+        function renderDashboard() {
+            const stats = getStats();
+            const statsGrid = document.getElementById('stats-grid');
+            
+            const statsData = [
+                { label: 'إجمالي الجلسات', value: stats.totalSessions, icon: '📅', color: 'linear-gradient(135deg, #2563eb, #06b6d4)' },
+                { label: 'إجمالي المجموعات', value: stats.totalSets, icon: '💪', color: 'linear-gradient(135deg, #a855f7, #ec4899)' },
+                { label: 'إجمالي التكرارات', value: stats.totalReps, icon: '📈', color: 'linear-gradient(135deg, #10b981, #14b8a6)' },
+                { label: 'الحجم الكلي (كجم)', value: stats.totalWeight, icon: '🏆', color: 'linear-gradient(135deg, #f59e0b, #ef4444)' }
+            ];
+
+            statsGrid.innerHTML = statsData.map(stat => `
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: ${stat.color}">${stat.icon}</div>
+                    <div class="stat-value">${stat.value}</div>
+                    <div class="stat-label">${stat.label}</div>
+                </div>
+            `).join('');
+
+            renderWeeklyChart();
+        }
+
+        // Render Weekly Chart
+        function renderWeeklyChart() {
+            const weeklyData = {};
+            sessions.forEach(session => {
+                const week = session.date.substring(0, 7);
+                const volume = session.sets.reduce((acc, s) => acc + (s.weight * s.reps), 0);
+                weeklyData[week] = (weeklyData[week] || 0) + volume;
+            });
+
+            const labels = Object.keys(weeklyData);
+            const data = Object.values(weeklyData);
+
+            const ctx = document.getElementById('weeklyChart');
+            if (window.weeklyChart) window.weeklyChart.destroy();
+            
+            window.weeklyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'حجم التدريب (كجم)',
+                        data: data,
+                        backgroundColor: 'rgba(168, 85, 247, 0.8)',
+                        borderColor: 'rgba(168, 85, 247, 1)',
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: '#a78bfa' },
+                            grid: { color: 'rgba(107, 33, 168, 0.3)' }
+                        },
+                        x: {
+                            ticks: { color: '#a78bfa' },
+                            grid: { color: 'rgba(107, 33, 168, 0.3)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Exercises
+        function renderExercises() {
+            const exercisesList = document.getElementById('exercises-list');
+            
+            if (exercises.length === 0) {
+                exercisesList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💪</div>
+                        <p>لا توجد تمارين مضافة بعد</p>
+                        <p style="font-size: 0.875rem; margin-top: 0.5rem;">ابدأ بإضافة تمرينك الأول!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            exercisesList.innerHTML = exercises.map(exercise => {
+                const sessionCount = sessions.filter(s => s.exerciseId === exercise.id).length;
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">${exercise.name}</div>
+                                <span class="badge">${exercise.category}</span>
+                            </div>
+                            <button class="icon-btn" onclick="deleteExercise(${exercise.id})">🗑️</button>
+                        </div>
+                        <div class="stat-label">${sessionCount} جلسة مسجلة</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Sessions
+        function renderSessions() {
+            const sessionsList = document.getElementById('sessions-list');
+            
+            if (sessions.length === 0) {
+                sessionsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <p>لا توجد جلسات مسجلة بعد</p>
+                        <p style="font-size: 0.875rem; margin-top: 0.5rem;">سجل جلستك الأولى الآن!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sortedSessions = [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sessionsList.innerHTML = sortedSessions.map(session => {
+                const exercise = exercises.find(e => e.id === session.exerciseId);
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">${exercise?.name || 'تمرين محذوف'}</div>
+                                <div class="stat-label">📅 ${session.date}</div>
+                            </div>
+                            <button class="icon-btn" onclick="deleteSession(${session.id})">🗑️</button>
+                        </div>
+                        <div class="sets-grid">
+                            ${session.sets.map((set, i) => `
+                                <div class="set-card">
+                                    <div class="set-label">مجموعة ${i + 1}</div>
+                                    <div class="set-value">${set.weight} كجم × ${set.reps}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Progress Charts
+        function renderProgress() {
+            const progressCharts = document.getElementById('progress-charts');
+            
+            if (exercises.length === 0 || sessions.length === 0) {
+                progressCharts.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📈</div>
+                        <p>لا توجد بيانات كافية لعرض التقدم</p>
+                        <p style="font-size: 0.875rem; margin-top: 0.5rem;">ابدأ بتسجيل جلساتك!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            progressCharts.innerHTML = exercises.map((exercise, index) => {
+                const exerciseSessions = sessions
+                    .filter(s => s.exerciseId === exercise.id)
+                    .sort((a, b) => new Date(a.date) - new Date(b.date));
+                
+                if (exerciseSessions.length === 0) return '';
+
+                const chartId = 'progressChart' + exercise.id;
+                return `
+                    <div class="card">
+                        <h2 class="card-title" style="margin-bottom: 1rem;">${exercise.name}</h2>
+                        <div class="chart-container">
+                            <canvas id="${chartId}"></canvas>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render individual charts
+            exercises.forEach(exercise => {
+                const exerciseSessions = sessions
+                    .filter(s => s.exerciseId === exercise.id)
+                    .sort((a, b) => new Date(a.date) - new Date(b.date));
+                
+                if (exerciseSessions.length === 0) return;
+
+                const dates = exerciseSessions.map(s => s.date);
+                const maxWeights = exerciseSessions.map(s => Math.max(...s.sets.map(set => set.weight)));
+                const volumes = exerciseSessions.map(s => s.sets.reduce((acc, set) => acc + (set.weight * set.reps), 0));
+
+                const ctx = document.getElementById('progressChart' + exercise.id);
+                if (!ctx) return;
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: dates,
+                        datasets: [
+                            {
+                                label: 'أقصى وزن (كجم)',
+                                data: maxWeights,
+                                borderColor: '#a855f7',
+                                backgroundColor: 'rgba(168, 85, 247, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 3
+                            },
+                            {
+                                label: 'الحجم الكلي',
+                                data: volumes,
+                                borderColor: '#ec4899',
+                                backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: '#c084fc' }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { color: '#a78bfa' },
+                                grid: { color: 'rgba(107, 33, 168, 0.3)' }
+                            },
+                            x: {
+                                ticks: { color: '#a78bfa' },
+                                grid: { color: 'rgba(107, 33, 168, 0.3)' }
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        // Modal Functions
+        function showAddExerciseModal() {
+            document.getElementById('addExerciseModal').classList.add('active');
+        }
+
+        function showAddSessionModal() {
+            const select = document.getElementById('sessionExercise');
+            select.innerHTML = '<option value="">اختر التمرين</option>' +
+                exercises.map(ex => `<option value="${ex.id}">${ex.name}</option>`).join('');
+            
+            document.getElementById('sessionDate').valueAsDate = new Date();
+            document.getElementById('setsContainer').innerHTML = '';
+            addSetInput();
+            
+            document.getElementById('addSessionModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            if (modalId === 'addExerciseModal') {
+                document.getElementById('exerciseName').value = '';
+                document.getElementById('exerciseCategory').value = '';
+            }
+        }
+
+        // Add Exercise
+        function addExercise(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('exerciseName').value;
+            const category = document.getElementById('exerciseCategory').value;
+            
+            exercises.push({
+                id: Date.now(),
+                name: name,
+                category: category
+            });
+            
+            saveData();
+            closeModal('addExerciseModal');
+            renderExercises();
+        }
+
+        // Add Session
+        function addSession(event) {
+            event.preventDefault();
+            
+            const exerciseId = parseInt(document.getElementById('sessionExercise').value);
+            const date = document.getElementById('sessionDate').value;
+            
+            const sets = [];
+            document.querySelectorAll('.set-input-group').forEach(group => {
+                const weight = parseFloat(group.querySelector('.weight-input').value);
+                const reps = parseInt(group.querySelector('.reps-input').value);
+                if (weight && reps) {
+                    sets.push({ weight, reps });
+                }
+            });
+            
+            if (sets.length === 0) {
+                alert('يرجى إدخال مجموعة واحدة على الأقل');
+                return;
+            }
+            
+            sessions.push({
+                id: Date.now(),
+                exerciseId: exerciseId,
+                date: date,
+                sets: sets
+            });
+            
+            saveData();
+            closeModal('addSessionModal');
+            renderSessions();
+            renderDashboard();
+        }
+
+        // Add Set Input
+        function addSetInput() {
+            const container = document.getElementById('setsContainer');
+            const setNumber = container.children.length + 1;
+            
+            const setDiv = document.createElement('div');
+            setDiv.className = 'set-input-group';
+            setDiv.innerHTML = `
+                <div class="set-input-item">
+                    <label>الوزن (كجم)</label>
+                    <input type="number" class="form-input weight-input" placeholder="60" required>
+                </div>
+                <div class="set-input-item">
+                    <label>التكرارات</label>
+                    <input type="number" class="form-input reps-input" placeholder="10" required>
+                </div>
+            `;
+            
+            container.appendChild(setDiv);
+        }
+
+        // Delete Exercise
+        function deleteExercise(id) {
+            if (confirm('هل أنت متأكد من حذف هذا التمرين؟')) {
+                exercises = exercises.filter(e => e.id !== id);
+                sessions = sessions.filter(s => s.exerciseId !== id);
+                saveData();
+                renderExercises();
+                renderSessions();
+                renderDashboard();
+            }
+        }
+
+        // Delete Session
+        function deleteSession(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الجلسة؟')) {
+                sessions = sessions.filter(s => s.id !== id);
+                saveData();
+                renderSessions();
+                renderDashboard();
+            }
+        }
+
+        // Reset All Data
+        function resetAllData() {
+            if (confirm('هل أنت متأكد من حذف جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء!')) {
+                exercises = [];
+                sessions = [];
+                localStorage.removeItem('workout-exercises');
+                localStorage.removeItem('workout-sessions');
+                alert('تم حذف جميع البيانات بنجاح!');
+                location.reload();
+            }
+        }
+
+        // Initialize app on load
+        window.onload = init;
+    </script>
+</body>
+</html>
